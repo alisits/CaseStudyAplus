@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aplus Telco – Sign-up Prototype</title>
+    <style>
+      /* 
+        ============================================================
+        Base styles & layout
+        - Mobile-first, neutral palette, system fonts
+        - Easy to tweak: adjust CSS variables below
+        ============================================================
+      */
+
+      :root {
+        --color-bg: #f3f4f6;
+        --color-surface: #ffffff;
+        --color-border-subtle: #e5e7eb;
+        --color-border-strong: #d1d5db;
+        --color-text-main: #111827;
+        --color-text-muted: #6b7280;
+        --color-text-soft: #9ca3af;
+        --color-accent: #2563eb;
+        --color-accent-soft: #dbeafe;
+        --color-success: #16a34a;
+        --color-danger: #b91c1c;
+        --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.12);
+        --radius-lg: 24px;
+        --radius-md: 12px;
+        --radius-pill: 999px;
+        --transition-fast: 150ms ease-out;
+        --transition-med: 220ms ease-out;
+        --phone-max-width: 390px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: var(--color-text-main);
+        background: radial-gradient(circle at top, #e5e7eb 0, #f9fafb 35%);
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .app-shell {
+        max-width: 960px;
+        margin: 12px auto 16px;
+        padding: 8px 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (min-width: 768px) {
+        .app-shell {
+          margin-top: 32px;
+          margin-bottom: 32px;
+        }
+      }
+
+      /* 
+        ============================================================
+        Top bar: brand, flow toggle, reset
+        ============================================================
+      */
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 4px;
+      }
+
+      .brand {
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-size: 0.95rem;
+        color: var(--color-text-main);
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .brand-badge {
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 999px;
+        border: 1px solid var(--color-border-subtle);
+        color: var(--color-text-soft);
+      }
+
+      .flow-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--color-border-subtle);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      }
+
+      .flow-toggle-button {
+        position: relative;
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        background: transparent;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: background var(--transition-fast),
+          color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .flow-toggle-button span {
+        font-weight: 500;
+      }
+
+      .flow-toggle-button.is-active {
+        background: var(--color-accent);
+        color: #f9fafb;
+      }
+
+      .flow-toggle-button.is-active::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #bfdbfe;
+      }
+
+      .flow-toggle-button:hover:not(.is-active) {
+        background: rgba(148, 163, 184, 0.08);
+      }
+
+      .flow-toggle-button:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+      }
+
+      .flow-label {
+        font-size: 0.75rem;
+        color: var(--color-text-soft);
+        margin-top: 2px;
+      }
+
+      .top-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+
+      .reset-btn {
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--color-border-subtle);
+        background: rgba(255, 255, 255, 0.8);
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: background var(--transition-fast),
+          border-color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .reset-btn:hover {
+        background: #f9fafb;
+        border-color: var(--color-border-strong);
+      }
+
+      .reset-btn:active {
+        transform: translateY(1px);
+      }
+
+      .reset-btn:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+      }
+
+      /* 
+        ============================================================
+        Phone frame & inner layout
+        ============================================================
+      */
+
+      .phone-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 4px 0 0;
+      }
+
+      .phone-frame {
+        position: relative;
+        width: 100%;
+        max-width: var(--phone-max-width);
+        aspect-ratio: 9 / 16;
+        min-height: 540px;
+        max-height: 720px;
+        border-radius: 40px;
+        padding: 10px;
+        background: linear-gradient(135deg, #e5e7eb, #f9fafb);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+      }
+
+      .phone-inner {
+        border-radius: 30px;
+        background: radial-gradient(circle at top, #f9fafb 0, #f3f4f6 55%);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 10px 10px 12px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .notch {
+        width: 92px;
+        height: 18px;
+        border-radius: 999px;
+        background: #020617;
+        opacity: 0.85;
+        align-self: center;
+        margin-bottom: 8px;
+      }
+
+      /* 
+        ============================================================
+        Progress bar
+        ============================================================
+      */
+
+      .progress-area {
+        margin-bottom: 8px;
+      }
+
+      .progress-rail {
+        width: 100%;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.25);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        width: 20%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        transition: width var(--transition-med);
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+        font-size: 0.7rem;
+        color: var(--color-text-soft);
+      }
+
+      .progress-label {
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .progress-flow-pill {
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      /* 
+        ============================================================
+        Screen stack & generic components
+        ============================================================
+      */
+
+      .screen-container {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        border-radius: 22px;
+        background: rgba(249, 250, 251, 0.96);
+        border: 1px solid rgba(209, 213, 219, 0.8);
+      }
+
+      .screen {
+        position: absolute;
+        inset: 0;
+        padding: 16px 14px 12px;
+        display: flex;
+        opacity: 0;
+        transform: translateX(10px);
+        pointer-events: none;
+        transition: opacity var(--transition-med),
+          transform var(--transition-med);
+      }
+
+      .screen.is-active {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      .screen-inner {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        gap: 12px;
+      }
+
+      .screen-header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .eyebrow {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--color-text-soft);
+      }
+
+      .screen-title {
+        font-size: 1.1rem;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+
+      .screen-subcopy {
+        font-size: 0.85rem;
+        color: var(--color-text-muted);
+      }
+
+      .screen-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 4px;
+      }
+
+      .screen-actions {
+        margin-top: 6px;
+      }
+
+      .primary-btn {
+        width: 100%;
+        border-radius: var(--radius-pill);
+        border: none;
+        padding: 10px 16px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #f9fafb;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform var(--transition-fast),
+          box-shadow var(--transition-fast), filter var(--transition-fast);
+      }
+
+      .primary-btn:hover {
+        filter: brightness(1.04);
+        box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4);
+        transform: translateY(-1px);
+      }
+
+      .primary-btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+      }
+
+      .primary-btn:focus-visible {
+        outline: 2px solid #bfdbfe;
+        outline-offset: 2px;
+      }
+
+      .link-button {
+        border: none;
+        background: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+
+      .link-button:hover {
+        color: var(--color-text-main);
+      }
+
+      .link-button:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .input-label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--color-text-muted);
+      }
+
+      .input-field,
+      .input-select {
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-strong);
+        padding: 8px 10px;
+        font-size: 0.9rem;
+        background: #ffffff;
+        color: var(--color-text-main);
+        outline: none;
+        transition: border-color var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
+
+      .input-field:focus-visible,
+      .input-select:focus-visible {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+      }
+
+      .input-help {
+        font-size: 0.75rem;
+        color: var(--color-text-soft);
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--color-accent-soft);
+        color: #1d4ed8;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .chip-soft {
+        background: #e5e7eb;
+        color: var(--color-text-muted);
+      }
+
+      .card {
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-subtle);
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .card-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .card-price {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .pill {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        background: rgba(219, 234, 254, 0.6);
+        color: #1d4ed8;
+      }
+
+      .card-meta {
+        font-size: 0.8rem;
+        color: var(--color-text-soft);
+      }
+
+      .card-list {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.8rem;
+      }
+
+      .card-list li::before {
+        content: "•";
+        margin-right: 6px;
+        color: var(--color-text-soft);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .timeline {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.8rem;
+      }
+
+      .timeline-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .timeline-dot {
+        margin-top: 2px;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: 2px solid var(--color-accent);
+      }
+
+      .timeline-content {
+        flex: 1;
+      }
+
+      .timeline-label {
+        font-weight: 500;
+      }
+
+      .timeline-meta {
+        color: var(--color-text-soft);
+      }
+
+      .muted-note {
+        font-size: 0.75rem;
+        color: var(--color-text-soft);
+      }
+
+      /* 
+        ============================================================
+        Option B screens
+        ============================================================
+      */
+
+      .screen--centered {
+        justify-content: center;
+      }
+
+      .phone-hero {
+        font-size: 2.2rem;
+      }
+
+      .highlight {
+        background: linear-gradient(to right, #0ea5e9, #2563eb);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .provider-result {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .provider-search-wrapper {
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-strong);
+        background: #ffffff;
+        padding: 8px 8px 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .provider-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 96px;
+        overflow-y: auto;
+      }
+
+      .provider-list-item {
+        font-size: 0.8rem;
+        padding: 4px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .provider-list-item:hover {
+        background: #f3f4f6;
+      }
+
+      .provider-list-item.is-selected {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .provider-badge {
+        font-size: 0.7rem;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.04);
+      }
+
+      .status-label-success {
+        font-size: 0.8rem;
+        color: var(--color-success);
+        font-weight: 500;
+      }
+
+      .status-label-fail {
+        font-size: 0.8rem;
+        color: var(--color-danger);
+        font-weight: 500;
+      }
+
+      /* 
+        ============================================================
+        Option A screens
+        ============================================================
+      */
+
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .slider-value {
+        font-size: 0.8rem;
+        color: var(--color-text-main);
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        background: #e5e7eb;
+      }
+
+      .range-input {
+        width: 100%;
+      }
+
+      .guided-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .plan-tag {
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #ecfdf3;
+        color: var(--color-success);
+      }
+
+      .comparison-actions {
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* 
+        ============================================================
+        Comparison modal
+        ============================================================
+      */
+
+      .comparison-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.28);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--transition-med);
+        padding: 0 8px 12px;
+      }
+
+      .comparison-modal-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .comparison-modal {
+        width: 100%;
+        max-width: 360px;
+        border-radius: 18px;
+        background: #f9fafb;
+        border: 1px solid rgba(209, 213, 219, 0.9);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
+        padding: 10px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .modal-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .modal-close-btn {
+        border-radius: 999px;
+        border: none;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #e5e7eb;
+        cursor: pointer;
+        font-size: 0.85rem;
+      }
+
+      .modal-close-btn:hover {
+        background: #d1d5db;
+      }
+
+      .modal-close-btn:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      .plans-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .plan-card {
+        border-radius: 10px;
+        border: 1px solid var(--color-border-subtle);
+        background: #ffffff;
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        cursor: pointer;
+        transition: border-color var(--transition-fast),
+          box-shadow var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .plan-card.is-selected {
+        border-color: var(--color-accent);
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24);
+        transform: translateY(-1px);
+      }
+
+      .plan-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .plan-price {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      .plan-meta {
+        font-size: 0.8rem;
+        color: var(--color-text-soft);
+      }
+
+      /* 
+        ============================================================
+        Notes drawer
+        ============================================================
+      */
+
+      .notes-shell {
+        margin-top: 10px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .notes-drawer {
+        width: 100%;
+        max-width: var(--phone-max-width);
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.9);
+        color: #e5e7eb;
+        padding: 6px 10px 8px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.6);
+      }
+
+      .notes-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+      }
+
+      .notes-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .notes-handle {
+        width: 32px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.9);
+      }
+
+      .notes-title {
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .notes-chevron {
+        font-size: 0.9rem;
+      }
+
+      .notes-body {
+        margin-top: 6px;
+        font-size: 0.75rem;
+        color: #cbd5f5;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height var(--transition-med), opacity var(--transition-med);
+        opacity: 0;
+      }
+
+      .notes-drawer.is-open .notes-body {
+        max-height: 160px;
+        opacity: 1;
+      }
+
+      .notes-list {
+        list-style: disc;
+        padding-left: 18px;
+        margin: 4px 0 2px;
+        display: none;
+      }
+
+      .notes-list.is-active {
+        display: block;
+      }
+
+      .notes-list li {
+        margin-bottom: 2px;
+      }
+
+      .notes-tag {
+        display: inline-flex;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        font-size: 0.7rem;
+        color: #e5e7eb;
+      }
+
+      .notes-caption {
+        margin-top: 4px;
+        font-size: 0.7rem;
+        color: #9ca3af;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div>
+          <div class="brand">
+            Aplus Telco
+            <span class="brand-badge">Interactive prototype</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="flow-toggle" role="radiogroup" aria-label="Prototype flow">
+            <button
+              type="button"
+              class="flow-toggle-button is-active"
+              data-flow="B"
+              role="radio"
+              aria-checked="true"
+            >
+              <span>Option B</span>
+            </button>
+            <button
+              type="button"
+              class="flow-toggle-button"
+              data-flow="A"
+              role="radio"
+              aria-checked="false"
+            >
+              <span>Option A</span>
+            </button>
+          </div>
+          <button type="button" class="reset-btn" id="resetButton">
+            ⟳ Reset flow
+          </button>
+          <div class="flow-label" id="flowLabel">
+            Reducing execution fatigue (after signature)
+          </div>
+        </div>
+      </header>
+
+      <section class="phone-wrapper">
+        <div class="phone-frame" aria-label="Mobile prototype">
+          <div class="phone-inner" data-flow="B">
+            <div class="notch" aria-hidden="true"></div>
+
+            <div class="progress-area">
+              <div class="progress-rail">
+                <div
+                  class="progress-bar"
+                  id="progressBar"
+                  style="width: 20%"
+                ></div>
+              </div>
+              <div class="progress-meta">
+                <div class="progress-label" id="progressLabel">
+                  Step 1 of 5
+                </div>
+                <div class="progress-flow-pill" id="progressFlowPill">
+                  Option B · Sign-up
+                </div>
+              </div>
+            </div>
+
+            <div class="screen-container">
+              <!-- ==========================================
+                   Option B – Execution fatigue reduction
+                   ========================================== -->
+
+              <!-- B.A Landing -->
+              <section
+                class="screen screen--centered is-active"
+                data-screen="b-landing"
+                aria-label="Bring your number to Aplus"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Number transfer · Option B</div>
+                    <h1 class="screen-title phone-hero">
+                      Bring your number to
+                      <span class="highlight">Aplus</span>
+                    </h1>
+                    <p class="screen-subcopy">
+                      A quick, low-friction sign-up. We cancel your old
+                      contract after you sign, only asking for details if
+                      needed.
+                    </p>
+                  </div>
+                  <div class="screen-body"></div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="b-number"
+                    >
+                      Start in under a minute →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B.B Phone number entry -->
+              <section
+                class="screen"
+                data-screen="b-number"
+                aria-label="Enter your mobile number"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 1 · Your number</div>
+                    <h2 class="screen-title">Which number should move to Aplus?</h2>
+                    <p class="screen-subcopy">
+                      We’ll use this to prepare your contract and move the
+                      number for you.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="input-group">
+                      <label class="input-label" for="bPhoneNumber"
+                        >Mobile number</label
+                      >
+                      <input
+                        id="bPhoneNumber"
+                        class="input-field"
+                        type="tel"
+                        inputmode="tel"
+                        placeholder="+34 6XX XXX XXX"
+                        aria-describedby="bPhoneHelp"
+                      />
+                      <div class="input-help" id="bPhoneHelp">
+                        No SIM swap today. We only use this to move your number
+                        to Aplus.
+                      </div>
+                    </div>
+                    <p class="muted-note">
+                      Your previous provider is
+                      <strong>not</strong> required here. We’ll try to detect it
+                      automatically after you sign.
+                    </p>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="b-confirmation"
+                    >
+                      Continue →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B.C Confirmation -->
+              <section
+                class="screen"
+                data-screen="b-confirmation"
+                aria-label="We handle cancellation"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 2 · Relax</div>
+                    <h2 class="screen-title">We’ll take care of cancelling.</h2>
+                    <p class="screen-subcopy">
+                      Aplus coordinates the transfer with your current
+                      provider. No separate calls, no extra forms.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="card">
+                      <div class="card-header">
+                        <div>
+                          <div class="card-title">
+                            We handle the admin for you
+                          </div>
+                          <div class="card-meta">
+                            Contract transfer, cancellation timing and number
+                            porting – all in one flow.
+                          </div>
+                        </div>
+                        <span class="pill">No extra fees from Aplus</span>
+                      </div>
+                      <ul class="card-list">
+                        <li>We time the switch to avoid double-charging days.</li>
+                        <li>You keep your number active during the move.</li>
+                        <li>
+                          Only if detection fails later, we’ll ask who your
+                          current provider is.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="b-contract"
+                    >
+                      Continue to your offer →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B.D Contract summary -->
+              <section
+                class="screen"
+                data-screen="b-contract"
+                aria-label="Contract summary"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 3 · Contract summary</div>
+                    <h2 class="screen-title">Review your Aplus contract.</h2>
+                    <p class="screen-subcopy">
+                      One plan, clear conditions. You can download full details
+                      after signing.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <article class="card" aria-label="Contract details">
+                      <div class="card-header">
+                        <div>
+                          <div class="card-title" id="bContractPlanName">
+                            Aplus Mobile 25&nbsp;GB
+                          </div>
+                          <div class="card-meta">
+                            24‑month term · number transfer included
+                          </div>
+                        </div>
+                        <div>
+                          <div class="card-price">€24<span>/month</span></div>
+                          <div class="muted-note">Incl. VAT</div>
+                        </div>
+                      </div>
+                      <ul class="card-list">
+                        <li>25&nbsp;GB in the EU, 5&nbsp;GB roaming.</li>
+                        <li>Calls &amp; SMS within EU included.</li>
+                        <li>No activation fee. Free eSIM or classic SIM.</li>
+                      </ul>
+                    </article>
+                    <p class="muted-note">
+                      Once you sign, we’ll automatically start moving your
+                      number. Only if provider detection fails will we ask for
+                      extra details.
+                    </p>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      id="bSignContractButton"
+                    >
+                      Sign contract →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B.E Post-signature provider detection -->
+              <section
+                class="screen"
+                data-screen="b-post-signature"
+                aria-label="Provider detection"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">After signature</div>
+                    <h2 class="screen-title">We’re matching your number.</h2>
+                    <p class="screen-subcopy">
+                      We now talk to the industry database to confirm who your
+                      current provider is.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="provider-result">
+                      <!-- Success state -->
+                      <div id="providerSuccessState">
+                        <div class="chip">
+                          <span aria-hidden="true">✓</span>
+                          <span>Detected:</span>
+                          <span id="detectedProviderName">Vodafone</span>
+                        </div>
+                        <p class="muted-note">
+                          Good news. We found your current provider. You just
+                          need to confirm and we handle the cancellation.
+                        </p>
+                      </div>
+
+                      <!-- Failure state -->
+                      <div id="providerFailState" hidden>
+                        <div class="status-label-fail">
+                          We couldn’t reliably detect your provider.
+                        </div>
+                        <p class="muted-note">
+                          To keep things precise, tell us who currently bills
+                          you. This is the only additional step in this flow.
+                        </p>
+                        <div class="provider-search-wrapper">
+                          <div class="input-group">
+                            <label class="input-label" for="providerSearchInput"
+                              >Search your provider</label
+                            >
+                            <input
+                              id="providerSearchInput"
+                              class="input-field"
+                              type="search"
+                              placeholder="Start typing…"
+                              aria-describedby="providerSearchHelp"
+                            />
+                            <div class="input-help" id="providerSearchHelp">
+                              Example: Vodafone, Orange, Movistar, O2, MásMóvil.
+                            </div>
+                          </div>
+                          <ul
+                            class="provider-list"
+                            id="providerList"
+                            aria-label="Provider suggestions"
+                          >
+                            <!-- Populated by JS -->
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="screen-actions" id="providerActionArea">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      id="providerConfirmButton"
+                    >
+                      Confirm and continue →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B.F Success -->
+              <section
+                class="screen"
+                data-screen="b-success"
+                aria-label="Transfer scheduled"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">All set with Aplus</div>
+                    <h2 class="screen-title">Your number is on its way.</h2>
+                    <p class="screen-subcopy">
+                      You’ve signed. We’re now coordinating with your current
+                      provider. You don’t need to do anything else.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="card">
+                      <div class="pill-row">
+                        <span class="chip-soft">Transfer scheduled</span>
+                        <span class="chip-soft">No extra calls needed</span>
+                      </div>
+                      <ol class="timeline" aria-label="Next steps">
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              1. Today · Contract confirmed
+                            </div>
+                            <div class="timeline-meta">
+                              You receive your contract and SIM/eSIM details by
+                              email.
+                            </div>
+                          </div>
+                        </li>
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              2. In 1–3 working days
+                            </div>
+                            <div class="timeline-meta">
+                              We align with your current provider to time the
+                              switch and cancel the old contract.
+                            </div>
+                          </div>
+                        </li>
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              3. On the transfer day
+                            </div>
+                            <div class="timeline-meta">
+                              You receive an SMS before the porting window.
+                              Your Aplus SIM activates automatically.
+                            </div>
+                          </div>
+                        </li>
+                      </ol>
+                    </div>
+                    <p class="muted-note">
+                      This prototype focuses on removing the separate
+                      <em>previous provider</em> step and only asking if
+                      detection fails.
+                    </p>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="b-landing"
+                    >
+                      Back to start
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ==========================================
+                   Option A – Decision fatigue reduction
+                   ========================================== -->
+
+              <!-- A.A Landing -->
+              <section
+                class="screen screen--centered"
+                data-screen="a-landing"
+                aria-label="Find your best plan"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Plan finder · Option A</div>
+                    <h1 class="screen-title phone-hero">
+                      Find your best plan in
+                      <span class="highlight">30 seconds</span>.
+                    </h1>
+                    <p class="screen-subcopy">
+                      Answer a few guided questions. We recommend one plan for
+                      you – comparison stays optional.
+                    </p>
+                  </div>
+                  <div class="screen-body"></div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="a-guided"
+                    >
+                      Start guided recommendation →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- A.B Guided questions -->
+              <section
+                class="screen"
+                data-screen="a-guided"
+                aria-label="Guided questions"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 1 · Your usage</div>
+                    <h2 class="screen-title">Tell us how you use your phone.</h2>
+                    <p class="screen-subcopy">
+                      Three quick questions. We’ll translate this into the
+                      closest-fit Aplus plan.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="guided-grid">
+                      <div class="input-group">
+                        <label class="input-label" for="aUsageRange"
+                          >Mobile data per month</label
+                        >
+                        <div class="slider-row">
+                          <input
+                            id="aUsageRange"
+                            class="range-input"
+                            type="range"
+                            min="5"
+                            max="80"
+                            step="5"
+                            value="25"
+                            aria-describedby="aUsageValue"
+                          />
+                          <div class="slider-value" id="aUsageValue">
+                            25 GB
+                          </div>
+                        </div>
+                        <div class="input-help">
+                          We recommend room for peak months, not just today.
+                        </div>
+                      </div>
+
+                      <div class="input-group">
+                        <label class="input-label" for="aTravel"
+                          >How often do you travel in the EU?</label
+                        >
+                        <select
+                          id="aTravel"
+                          class="input-select"
+                          aria-label="Travel frequency"
+                        >
+                          <option value="rarely">A few days per year</option>
+                          <option value="monthly">Once a month</option>
+                          <option value="weekly">Several times per month</option>
+                        </select>
+                        <div class="input-help">
+                          We’ll include roaming volume accordingly.
+                        </div>
+                      </div>
+
+                      <div class="input-group">
+                        <label class="input-label" for="aDevices"
+                          >How many devices use mobile data?</label
+                        >
+                        <input
+                          id="aDevices"
+                          class="input-field"
+                          type="number"
+                          min="1"
+                          max="5"
+                          value="1"
+                          aria-describedby="aDevicesHelp"
+                        />
+                        <div class="input-help" id="aDevicesHelp">
+                          Example: phone, tablet, smartwatch.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      id="aGuidedContinue"
+                    >
+                      See recommended plan →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- A.C Recommended plan -->
+              <section
+                class="screen"
+                data-screen="a-recommendation"
+                aria-label="Recommended plan"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 2 · Our pick for you</div>
+                    <h2 class="screen-title">
+                      Your recommended Aplus plan.
+                    </h2>
+                    <p class="screen-subcopy">
+                      We’ve pre-selected one plan based on your answers. You can
+                      still compare if you’d like.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <article
+                      class="card"
+                      aria-label="Recommended plan"
+                      id="recommendedPlanCard"
+                    >
+                      <div class="card-header">
+                        <div>
+                          <div class="card-title" id="recommendedPlanName">
+                            Aplus Mobile 25&nbsp;GB
+                          </div>
+                          <div class="card-meta" id="recommendedPlanMeta">
+                            Balanced data · EU roaming included
+                          </div>
+                        </div>
+                        <div>
+                          <div class="card-price" id="recommendedPlanPrice">
+                            €24<span>/month</span>
+                          </div>
+                          <div class="muted-note">Incl. VAT</div>
+                        </div>
+                      </div>
+                      <div class="pill-row">
+                        <span class="plan-tag" id="recommendedPlanTag"
+                          >Recommended for your profile</span
+                        >
+                        <span class="chip-soft" id="recommendedPlanBadge"
+                          >Most popular in your segment</span
+                        >
+                      </div>
+                      <ul class="card-list" id="recommendedPlanBullets">
+                        <li>25&nbsp;GB/month with EU roaming.</li>
+                        <li>Unlimited calls &amp; SMS within your country.</li>
+                        <li>Simple, predictable invoice every month.</li>
+                      </ul>
+                    </article>
+                    <div class="comparison-actions">
+                      <button
+                        type="button"
+                        class="link-button"
+                        id="comparePlansLink"
+                      >
+                        Compare plans (optional)
+                      </button>
+                      <span class="muted-note">Takes ~10 seconds</span>
+                    </div>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="a-signup"
+                    >
+                      Continue to short sign-up →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- A.D Basic sign-up -->
+              <section
+                class="screen"
+                data-screen="a-signup"
+                aria-label="Short sign-up"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">Step 3 · A few details</div>
+                    <h2 class="screen-title">
+                      Finish with a very short form.
+                    </h2>
+                    <p class="screen-subcopy">
+                      We’ll collect the minimum needed to pre-fill your
+                      contract. You review everything on the next step.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="input-group">
+                      <label class="input-label" for="aName">Full name</label>
+                      <input
+                        id="aName"
+                        class="input-field"
+                        type="text"
+                        placeholder="Alex Müller"
+                      />
+                    </div>
+                    <div class="input-group">
+                      <label class="input-label" for="aPhone"
+                        >Mobile number</label
+                      >
+                      <input
+                        id="aPhone"
+                        class="input-field"
+                        type="tel"
+                        inputmode="tel"
+                        placeholder="+34 6XX XXX XXX"
+                      />
+                      <div class="input-help">
+                        We’ll show you a contract summary with this number next.
+                      </div>
+                    </div>
+                    <p class="muted-note">
+                      This prototype jumps straight to “Success” after this
+                      step, focusing on the guided recommendation logic.
+                    </p>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="a-success"
+                    >
+                      Proceed →
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- A.E Success -->
+              <section
+                class="screen"
+                data-screen="a-success"
+                aria-label="Plan confirmed"
+              >
+                <div class="screen-inner">
+                  <div class="screen-header">
+                    <div class="eyebrow">You’ve got your plan</div>
+                    <h2 class="screen-title">
+                      You’re all set with Aplus.
+                    </h2>
+                    <p class="screen-subcopy">
+                      We’ll now generate your contract and finalise the number
+                      move with your selected plan.
+                    </p>
+                  </div>
+                  <div class="screen-body">
+                    <div class="card">
+                      <div class="card-header">
+                        <div>
+                          <div class="card-title" id="aSuccessPlanName">
+                            Aplus Mobile 25&nbsp;GB
+                          </div>
+                          <div class="card-meta">
+                            You can still adjust options before activation.
+                          </div>
+                        </div>
+                        <span class="pill">Guided recommendation</span>
+                      </div>
+                      <ol class="timeline" aria-label="Next steps">
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              1. Contract in your inbox
+                            </div>
+                            <div class="timeline-meta">
+                              Check details and digitally sign. We keep it
+                              short.
+                            </div>
+                          </div>
+                        </li>
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              2. Number transfer window
+                            </div>
+                            <div class="timeline-meta">
+                              We coordinate with your current provider and keep
+                              you updated via SMS.
+                            </div>
+                          </div>
+                        </li>
+                        <li class="timeline-item">
+                          <span class="timeline-dot" aria-hidden="true"></span>
+                          <div class="timeline-content">
+                            <div class="timeline-label">
+                              3. Aplus active
+                            </div>
+                            <div class="timeline-meta">
+                              Insert your SIM or activate eSIM. Your plan starts
+                              with the perks you saw.
+                            </div>
+                          </div>
+                        </li>
+                      </ol>
+                    </div>
+                    <p class="muted-note">
+                      This prototype shows how Aplus first guides you to one
+                      clear plan, with comparison as a deliberate, optional
+                      step.
+                    </p>
+                  </div>
+                  <div class="screen-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      data-next-screen="a-landing"
+                    >
+                      Back to start
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ==========================================
+                   Comparison modal (Option A)
+                   ========================================== -->
+              <div
+                class="comparison-modal-backdrop"
+                id="comparisonModal"
+                aria-hidden="true"
+              >
+                <div
+                  class="comparison-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="comparisonTitle"
+                >
+                  <header class="modal-header">
+                    <div>
+                      <div class="modal-title" id="comparisonTitle">
+                        Compare Aplus plans
+                      </div>
+                      <div class="muted-note">
+                        Pick one or keep your current recommendation.
+                      </div>
+                    </div>
+                    <button
+                      class="modal-close-btn"
+                      type="button"
+                      id="comparisonCloseButton"
+                      aria-label="Close comparison"
+                    >
+                      ✕
+                    </button>
+                  </header>
+                  <div class="plans-grid" id="plansGrid">
+                    <!-- Plan cards are static markup for easy tweaking -->
+                    <article
+                      class="plan-card is-selected"
+                      data-plan-id="aplus-20"
+                    >
+                      <div class="plan-name">Aplus Mobile 20&nbsp;GB</div>
+                      <div class="plan-price">€19 / month</div>
+                      <div class="plan-meta">
+                        Light usage · best for 1–2 devices.
+                      </div>
+                    </article>
+                    <article class="plan-card" data-plan-id="aplus-35">
+                      <div class="plan-name">Aplus Mobile 35&nbsp;GB</div>
+                      <div class="plan-price">€27 / month</div>
+                      <div class="plan-meta">
+                        Extra data · ideal for frequent streaming.
+                      </div>
+                    </article>
+                    <article class="plan-card" data-plan-id="aplus-roam">
+                      <div class="plan-name">Aplus Roam&nbsp;EU 50&nbsp;GB</div>
+                      <div class="plan-price">€32 / month</div>
+                      <div class="plan-meta">
+                        Heavy EU travel · extra roaming included.
+                      </div>
+                    </article>
+                  </div>
+                  <div class="screen-actions" style="margin-top: 4px">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      id="useSelectedPlanButton"
+                    >
+                      Use this plan →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notes drawer -->
+      <section class="notes-shell" aria-label="Prototype notes">
+        <aside
+          class="notes-drawer"
+          id="notesDrawer"
+          aria-expanded="false"
+          aria-label="Prototype notes drawer"
+        >
+          <div
+            class="notes-header"
+            id="notesHeader"
+            role="button"
+            tabindex="0"
+            aria-controls="notesBody"
+          >
+            <div class="notes-left">
+              <div class="notes-handle" aria-hidden="true"></div>
+              <div>
+                <div class="notes-title">Prototype notes</div>
+                <div class="notes-caption">
+                  What each flow is optimising for.
+                </div>
+              </div>
+            </div>
+            <div class="notes-chevron" id="notesChevron" aria-hidden="true">
+              ▾
+            </div>
+          </div>
+          <div class="notes-body" id="notesBody">
+            <div class="notes-tag" id="notesFlowTag">
+              Option B · Execution fatigue
+            </div>
+            <ul class="notes-list is-active" data-notes-flow="B">
+              <li>Removes “previous provider” upfront question from the funnel.</li>
+              <li>
+                Simulates automatic provider detection right after contract
+                signature.
+              </li>
+              <li>
+                Only asks for manual provider selection if detection fails.
+              </li>
+            </ul>
+            <ul class="notes-list" data-notes-flow="A">
+              <li>Starts with a guided plan recommendation to reduce choices.</li>
+              <li>
+                Keeps the comparison step optional and clearly separated from
+                the main path.
+              </li>
+              <li>
+                Leads into a very short sign-up before contract and transfer.
+              </li>
+            </ul>
+            <p class="notes-caption">
+              Fake data, no real APIs. Use for conversation and concept testing
+              only.
+            </p>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <script>
+      // ==============================================================
+      // Configuration & simple state machine
+      // - Tweak detection probability, providers, plans & copy here.
+      // ==============================================================
+
+      // Provider detection success rate for Option B (0–1).
+      const PROVIDER_DETECTION_SUCCESS_RATE = 0.7; // <- adjust to change success ratio
+
+      const PROVIDERS = [
+        "Vodafone",
+        "Orange",
+        "Movistar",
+        "O2",
+        "MásMóvil",
+        "Yoigo",
+        "Pepephone",
+        "Lowi",
+        "Simyo"
+      ];
+
+      const PLANS = {
+        "aplus-20": {
+          id: "aplus-20",
+          name: "Aplus Mobile 20\u00a0GB",
+          price: "€19/month",
+          meta: "For lighter data use with some EU roaming.",
+          tag: "Good for 1–2 devices",
+          badge: "Lean, predictable setup",
+          bullets: [
+            "20 GB/month with EU roaming.",
+            "Unlimited calls & SMS in your country.",
+            "Great for mostly Wi‑Fi usage."
+          ]
+        },
+        "aplus-35": {
+          id: "aplus-35",
+          name: "Aplus Mobile 35\u00a0GB",
+          price: "€27/month",
+          meta: "Extra data for streaming and tethering.",
+          tag: "Recommended for most people",
+          badge: "Balanced price vs. flexibility",
+          bullets: [
+            "35 GB/month with generous EU roaming.",
+            "Unlimited calls & SMS in your country.",
+            "Room for tethering on busy days."
+          ]
+        },
+        "aplus-roam": {
+          id: "aplus-roam",
+          name: "Aplus Roam\u00a0EU 50\u00a0GB",
+          price: "€32/month",
+          meta: "For frequent travellers across the EU.",
+          tag: "Best for EU travellers",
+          badge: "Extra roaming included",
+          bullets: [
+            "50 GB/month with extended EU roaming.",
+            "Priority support while abroad.",
+            "Ideal for work trips and longer stays."
+          ]
+        }
+      };
+
+      const flows = {
+        B: {
+          id: "B",
+          label: "Option B · Sign-up",
+          description: "Reducing execution fatigue",
+          initialScreen: "b-landing",
+          totalSteps: 5,
+          stepIndexByScreen: {
+            "b-landing": 1,
+            "b-number": 2,
+            "b-confirmation": 3,
+            "b-contract": 4,
+            "b-post-signature": 5,
+            "b-success": 5
+          }
+        },
+        A: {
+          id: "A",
+          label: "Option A · Plan finder",
+          description: "Reducing decision fatigue",
+          initialScreen: "a-landing",
+          totalSteps: 4,
+          stepIndexByScreen: {
+            "a-landing": 1,
+            "a-guided": 2,
+            "a-recommendation": 3,
+            "a-signup": 4,
+            "a-success": 4
+          }
+        }
+      };
+
+      const state = {
+        currentFlow: "B",
+        currentScreenId: flows.B.initialScreen,
+        detectionResult: null, // { success: boolean, providerName?: string }
+        selectedPlanId: "aplus-35" // default recommended plan for Option A
+      };
+
+      // ==============================================================
+      // DOM helpers
+      // ==============================================================
+
+      const qs = (selector) => document.querySelector(selector);
+      const qsa = (selector) => Array.from(document.querySelectorAll(selector));
+
+      const screens = () => qsa(".screen");
+
+      const progressBarEl = qs("#progressBar");
+      const progressLabelEl = qs("#progressLabel");
+      const progressFlowPillEl = qs("#progressFlowPill");
+      const flowLabelEl = qs("#flowLabel");
+      const phoneInner = qs(".phone-inner");
+
+      const notesDrawer = qs("#notesDrawer");
+      const notesHeader = qs("#notesHeader");
+      const notesBody = qs("#notesBody");
+      const notesChevron = qs("#notesChevron");
+      const notesFlowTag = qs("#notesFlowTag");
+
+      const comparisonModalBackdrop = qs("#comparisonModal");
+      const comparisonCloseButton = qs("#comparisonCloseButton");
+      const comparePlansLink = qs("#comparePlansLink");
+      const useSelectedPlanButton = qs("#useSelectedPlanButton");
+      const plansGrid = qs("#plansGrid");
+
+      // Option B specific
+      const detectedProviderNameEl = qs("#detectedProviderName");
+      const providerSuccessState = qs("#providerSuccessState");
+      const providerFailState = qs("#providerFailState");
+      const providerSearchInput = qs("#providerSearchInput");
+      const providerListEl = qs("#providerList");
+      const providerConfirmButton = qs("#providerConfirmButton");
+      const bSignContractButton = qs("#bSignContractButton");
+
+      // Option A specific
+      const usageRange = qs("#aUsageRange");
+      const usageValue = qs("#aUsageValue");
+      const travelSelect = qs("#aTravel");
+      const devicesInput = qs("#aDevices");
+      const guidedContinueButton = qs("#aGuidedContinue");
+
+      const recommendedPlanName = qs("#recommendedPlanName");
+      const recommendedPlanMeta = qs("#recommendedPlanMeta");
+      const recommendedPlanPrice = qs("#recommendedPlanPrice");
+      const recommendedPlanTag = qs("#recommendedPlanTag");
+      const recommendedPlanBadge = qs("#recommendedPlanBadge");
+      const recommendedPlanBullets = qs("#recommendedPlanBullets");
+      const aSuccessPlanName = qs("#aSuccessPlanName");
+
+      // ==============================================================
+      // Core navigation & progress
+      // ==============================================================
+
+      function updateProgress() {
+        const flowConfig = flows[state.currentFlow];
+        const totalSteps = flowConfig.totalSteps;
+        const stepIndex =
+          flowConfig.stepIndexByScreen[state.currentScreenId] || 1;
+        const pct = (stepIndex / totalSteps) * 100;
+        progressBarEl.style.width = pct + "%";
+        progressLabelEl.textContent = `Step ${stepIndex} of ${totalSteps}`;
+        progressFlowPillEl.textContent =
+          state.currentFlow === "B"
+            ? "Option B · Sign-up"
+            : "Option A · Plan finder";
+      }
+
+      function setFlow(flowId) {
+        if (state.currentFlow === flowId) return;
+        state.currentFlow = flowId;
+        const flowConfig = flows[flowId];
+        state.currentScreenId = flowConfig.initialScreen;
+        state.detectionResult = null;
+        if (flowId === "A") {
+          state.selectedPlanId = "aplus-35";
+        }
+
+        // Toggle active state on flow buttons
+        qsa(".flow-toggle-button").forEach((btn) => {
+          const isActive = btn.dataset.flow === flowId;
+          btn.classList.toggle("is-active", isActive);
+          btn.setAttribute("aria-checked", isActive ? "true" : "false");
+        });
+
+        // Update phone container attribute (can be used for subtle theming)
+        phoneInner.setAttribute("data-flow", flowId);
+
+        // Flow label / description
+        if (flowId === "B") {
+          flowLabelEl.textContent =
+            "Reducing execution fatigue (after signature)";
+        } else {
+          flowLabelEl.textContent =
+            "Reducing decision fatigue (guided first, comparison optional)";
+        }
+
+        // Notes drawer content
+        updateNotesForFlow(flowId);
+
+        // Go to initial screen for this flow
+        goToScreen(flowConfig.initialScreen);
+      }
+
+      function goToScreen(screenId) {
+        state.currentScreenId = screenId;
+        screens().forEach((section) => {
+          const isTarget = section.dataset.screen === screenId;
+          section.classList.toggle("is-active", isTarget);
+        });
+
+        // Run per-screen setup
+        if (screenId === "b-post-signature") {
+          setupProviderDetectionUi();
+        }
+        if (screenId === "a-recommendation" || screenId === "a-success") {
+          updatePlanUi();
+        }
+
+        updateProgress();
+      }
+
+      function resetFlow() {
+        // Reset basic inputs
+        qsa("input").forEach((input) => {
+          if (input.type === "range") {
+            input.value = "25";
+          } else if (input.type === "number") {
+            input.value = "1";
+          } else if (input.type === "tel") {
+            input.value = "";
+          } else if (input.type === "text" || input.type === "search") {
+            input.value = "";
+          }
+        });
+        qsa("select").forEach((select) => {
+          if (select.id === "aTravel") {
+            select.value = "rarely";
+          }
+        });
+
+        state.detectionResult = null;
+        if (state.currentFlow === "A") {
+          state.selectedPlanId = "aplus-35";
+        }
+
+        const flowConfig = flows[state.currentFlow];
+        goToScreen(flowConfig.initialScreen);
+      }
+
+      // ==============================================================
+      // Option B – provider detection
+      // ==============================================================
+
+      function simulateProviderDetection() {
+        const success = Math.random() < PROVIDER_DETECTION_SUCCESS_RATE;
+        if (success) {
+          const randomIndex = Math.floor(Math.random() * PROVIDERS.length);
+          const providerName = PROVIDERS[randomIndex];
+          state.detectionResult = { success: true, providerName };
+        } else {
+          state.detectionResult = { success: false };
+        }
+      }
+
+      function renderProviderList(filterText) {
+        const term = (filterText || "").toLowerCase();
+        providerListEl.innerHTML = "";
+        PROVIDERS.forEach((provider) => {
+          if (!term || provider.toLowerCase().includes(term)) {
+            const li = document.createElement("li");
+            li.className = "provider-list-item";
+            li.dataset.provider = provider;
+            li.innerHTML = `
+              <span>${provider}</span>
+              <span class="provider-badge">Mobile</span>
+            `;
+            li.addEventListener("click", () => {
+              qsa(".provider-list-item").forEach((item) =>
+                item.classList.remove("is-selected")
+              );
+              li.classList.add("is-selected");
+              providerConfirmButton.disabled = false;
+              providerConfirmButton.dataset.manualProvider = provider;
+            });
+            providerListEl.appendChild(li);
+          }
+        });
+        if (!providerListEl.children.length) {
+          const empty = document.createElement("li");
+          empty.className = "provider-list-item";
+          empty.textContent = "No matches – try another name.";
+          empty.style.cursor = "default";
+          providerListEl.appendChild(empty);
+        }
+      }
+
+      function setupProviderDetectionUi() {
+        if (!state.detectionResult) {
+          // Run detection once when entering this screen.
+          simulateProviderDetection();
+        }
+
+        const result = state.detectionResult;
+        if (result && result.success) {
+          providerSuccessState.hidden = false;
+          providerFailState.hidden = true;
+          providerConfirmButton.textContent = "Confirm and continue \u2192";
+          providerConfirmButton.disabled = false;
+          providerConfirmButton.removeAttribute("data-manual-provider");
+          detectedProviderNameEl.textContent = result.providerName || "Vodafone";
+        } else {
+          providerSuccessState.hidden = true;
+          providerFailState.hidden = false;
+          providerConfirmButton.textContent =
+            "Submit provider and continue \u2192";
+          providerConfirmButton.disabled = true;
+          providerConfirmButton.dataset.manualProvider = "";
+          renderProviderList(providerSearchInput.value);
+        }
+      }
+
+      // ==============================================================
+      // Option A – guided logic & plan rendering
+      // ==============================================================
+
+      function updateUsageLabel() {
+        usageValue.textContent = `${usageRange.value} GB`;
+      }
+
+      function choosePlanFromAnswers() {
+        const usage = Number(usageRange.value || 0);
+        const travel = travelSelect.value;
+        const devices = Number(devicesInput.value || 1);
+
+        // Simple rule-of-thumb logic for the prototype:
+        if (travel === "weekly" || usage >= 50) {
+          return "aplus-roam";
+        }
+        if (usage <= 20 && devices <= 2) {
+          return "aplus-20";
+        }
+        return "aplus-35";
+      }
+
+      function updatePlanUi() {
+        const plan = PLANS[state.selectedPlanId] || PLANS["aplus-35"];
+        recommendedPlanName.textContent = plan.name;
+        recommendedPlanMeta.textContent = plan.meta;
+        recommendedPlanPrice.textContent = plan.price;
+        recommendedPlanTag.textContent = plan.tag;
+        recommendedPlanBadge.textContent = plan.badge;
+
+        recommendedPlanBullets.innerHTML = "";
+        plan.bullets.forEach((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          recommendedPlanBullets.appendChild(li);
+        });
+
+        aSuccessPlanName.textContent = plan.name;
+
+        // Reflect selected plan in comparison cards
+        qsa(".plan-card").forEach((card) => {
+          const isSelected = card.dataset.planId === plan.id;
+          card.classList.toggle("is-selected", isSelected);
+        });
+      }
+
+      function openComparisonModal() {
+        comparisonModalBackdrop.classList.add("is-open");
+        comparisonModalBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeComparisonModal() {
+        comparisonModalBackdrop.classList.remove("is-open");
+        comparisonModalBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      // ==============================================================
+      // Notes drawer
+      // ==============================================================
+
+      function toggleNotesDrawer() {
+        const isOpen = notesDrawer.classList.toggle("is-open");
+        notesDrawer.setAttribute("aria-expanded", String(isOpen));
+        notesBody.setAttribute("aria-hidden", String(!isOpen));
+        notesChevron.textContent = isOpen ? "▴" : "▾";
+      }
+
+      function updateNotesForFlow(flowId) {
+        qsa(".notes-list").forEach((list) => {
+          const isActive = list.dataset.notesFlow === flowId;
+          list.classList.toggle("is-active", isActive);
+        });
+        if (flowId === "B") {
+          notesFlowTag.textContent = "Option B · Execution fatigue";
+        } else {
+          notesFlowTag.textContent = "Option A · Decision fatigue";
+        }
+      }
+
+      // ==============================================================
+      // Event wiring
+      // ==============================================================
+
+      function wireEvents() {
+        // Generic navigation buttons (data-next-screen)
+        qsa("[data-next-screen]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.dataset.nextScreen;
+            if (next) {
+              goToScreen(next);
+            }
+          });
+        });
+
+        // Flow toggle
+        qsa(".flow-toggle-button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const flowId = btn.dataset.flow;
+            setFlow(flowId);
+          });
+        });
+
+        // Reset button
+        const resetButton = qs("#resetButton");
+        resetButton.addEventListener("click", () => {
+          resetFlow();
+        });
+
+        // Provider detection search filter
+        if (providerSearchInput) {
+          providerSearchInput.addEventListener("input", (event) => {
+            renderProviderList(event.target.value);
+          });
+        }
+
+        // Provider confirm button (works for both success + manual paths)
+        if (providerConfirmButton) {
+          providerConfirmButton.addEventListener("click", () => {
+            const manualProvider =
+              providerConfirmButton.dataset.manualProvider || "";
+            if (manualProvider) {
+              state.detectionResult = {
+                success: false,
+                providerName: manualProvider
+              };
+            }
+            goToScreen("b-success");
+          });
+        }
+
+        // Sign contract button triggers detection flow
+        if (bSignContractButton) {
+          bSignContractButton.addEventListener("click", () => {
+            // Simulate digital signature & start the detection step
+            state.detectionResult = null;
+            goToScreen("b-post-signature");
+          });
+        }
+
+        // Guided usage slider label
+        if (usageRange) {
+          usageRange.addEventListener("input", updateUsageLabel);
+          updateUsageLabel();
+        }
+
+        // Guided continue
+        if (guidedContinueButton) {
+          guidedContinueButton.addEventListener("click", () => {
+            state.selectedPlanId = choosePlanFromAnswers();
+            goToScreen("a-recommendation");
+          });
+        }
+
+        // Compare plans link
+        if (comparePlansLink) {
+          comparePlansLink.addEventListener("click", () => {
+            openComparisonModal();
+          });
+        }
+
+        // Comparison modal close
+        if (comparisonCloseButton) {
+          comparisonCloseButton.addEventListener("click", () => {
+            closeComparisonModal();
+          });
+        }
+        comparisonModalBackdrop.addEventListener("click", (event) => {
+          if (event.target === comparisonModalBackdrop) {
+            closeComparisonModal();
+          }
+        });
+
+        // Plan card selection
+        if (plansGrid) {
+          qsa(".plan-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              const planId = card.dataset.planId;
+              if (!planId) return;
+              state.selectedPlanId = planId;
+              updatePlanUi();
+            });
+          });
+        }
+
+        // Use selected plan
+        if (useSelectedPlanButton) {
+          useSelectedPlanButton.addEventListener("click", () => {
+            closeComparisonModal();
+            updatePlanUi();
+          });
+        }
+
+        // Notes drawer
+        notesHeader.addEventListener("click", () => toggleNotesDrawer());
+        notesHeader.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleNotesDrawer();
+          }
+        });
+      }
+
+      // ==============================================================
+      // Init
+      // ==============================================================
+
+      function init() {
+        updateNotesForFlow(state.currentFlow);
+        updatePlanUi();
+        updateProgress();
+        setupProviderDetectionUi(); // prepare list for potential failure path
+        wireEvents();
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>
+
